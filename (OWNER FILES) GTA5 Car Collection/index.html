@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GTA Online – My Car Collection</title>
+  <meta name="theme-color" content="#0a0a0b" />
+  <!-- Optional display font (falls back gracefully if offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== TOP BAR ========== -->
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="Back to dashboard">
+      <span class="brand-mark"></span>
+      <span class="brand-text">
+        <small>GTA ONLINE</small>
+        <strong>MY CAR COLLECTION</strong>
+      </span>
+    </a>
+
+    <div class="stats" aria-live="polite">
+      <div class="stat"><span id="totalGarages">0</span><label>Garages</label></div>
+      <div class="stat"><span id="totalFloors">0</span><label>Floors</label></div>
+      <div class="stat"><span id="totalCars">0</span><label>Vehicles</label></div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn btn-ghost" id="btnExport" title="Download a backup of your collection">Backup</button>
+      <button class="btn btn-ghost" id="btnImport" title="Restore a backup file">Restore</button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden />
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ========== DASHBOARD (all garages) ========== -->
+    <section id="dashboardView">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Dashboard</p>
+          <h1>Your Garages</h1>
+        </div>
+        <button class="btn btn-primary" id="btnAddGarage">+ Add New Garage</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <input type="search" id="gSearch" placeholder="Search garages…" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="grid garage-grid" id="garageGrid"></div>
+
+      <div class="empty" id="dashEmpty" hidden>
+        <div class="empty-art"></div>
+        <h3 id="dashEmptyTitle">No garages yet</h3>
+        <p id="dashEmptyText">Create your first garage to start building your collection.</p>
+      </div>
+    </section>
+
+    <!-- ========== GARAGE VIEW (floors) ========== -->
+    <section id="garageView" hidden>
+      <nav class="crumbs" aria-label="Breadcrumb" id="garageCrumbs"></nav>
+      <button class="btn btn-ghost back" id="btnBackDash">← Back to Dashboard</button>
+
+      <div class="garage-hero">
+        <div class="hero-cover" id="gvCover"></div>
+        <div class="hero-info">
+          <p class="eyebrow">Garage</p>
+          <h1 id="gvName">Garage</h1>
+          <p class="hero-count" id="gvCount"></p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="btnAddFloor">+ Add Floor</button>
+            <button class="btn btn-ghost" id="btnEditGarage">Edit Garage</button>
+            <button class="btn btn-danger" id="btnDeleteGarage">Delete Garage</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <input type="search" id="fSearch" placeholder="Search floors in this garage…" autocomplete="off" />
+        </div>
+        <label class="select">
+          <span>Sort</span>
+          <select id="fSort">
+            <option value="added">Order added</option>
+            <option value="az">A → Z</option>
+            <option value="za">Z → A</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid floor-grid" id="floorGrid"></div>
+
+      <div class="empty" id="floorEmpty" hidden>
+        <div class="empty-art floor"></div>
+        <h3 id="floorEmptyTitle">No floors yet</h3>
+        <p id="floorEmptyText">Add a floor (Floor 1, Basement, Ground Floor…) to start parking cars.</p>
+      </div>
+    </section>
+
+    <!-- ========== FLOOR VIEW (cars) ========== -->
+    <section id="floorView" hidden>
+      <nav class="crumbs" aria-label="Breadcrumb" id="floorCrumbs"></nav>
+      <button class="btn btn-ghost back" id="btnBackGarage">← Back to Garage</button>
+
+      <div class="garage-hero floor-hero">
+        <div class="hero-cover" id="fvCover"></div>
+        <div class="hero-info">
+          <p class="eyebrow" id="fvGarageName">Garage</p>
+          <h1 id="fvName">Floor</h1>
+          <p class="hero-count" id="fvCount"></p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="btnAddCar">+ Add Car</button>
+            <button class="btn btn-ghost" id="btnEditFloor">Edit Floor</button>
+            <button class="btn btn-danger" id="btnDeleteFloor">Delete Floor</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <input type="search" id="cSearch" placeholder="Search cars on this floor…" autocomplete="off" />
+        </div>
+        <label class="select">
+          <span>Sort</span>
+          <select id="cSort">
+            <option value="az">A → Z</option>
+            <option value="za">Z → A</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid car-grid" id="carGrid"></div>
+
+      <div class="empty" id="carEmpty" hidden>
+        <div class="empty-art car"></div>
+        <h3 id="carEmptyTitle">This floor is empty</h3>
+        <p id="carEmptyText">Add your first vehicle to park it here.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Fan-made personal catalogue · Data and uploaded images are stored only in this browser · Use <b>Backup</b> regularly (it includes your uploaded images)
+  </footer>
+
+  <!-- ========== GARAGE FORM ========== -->
+  <dialog id="garageDialog">
+    <form id="garageForm" novalidate>
+      <h2 id="gDialogTitle">NEW GARAGE</h2>
+
+      <label class="field">
+        <span>Garage Name</span>
+        <input type="text" id="gName" maxlength="60" placeholder="e.g. Eclipse Towers" required />
+      </label>
+
+      <label class="field">
+        <span>Cover image link <em>(GitHub, Google Drive or any URL – optional)</em></span>
+        <input type="url" id="gImage" placeholder="Paste a link, e.g. https://drive.google.com/file/d/…/view" />
+      </label>
+
+      <div class="img-source">
+        <button type="button" class="btn btn-ghost" id="gUpload">⬆ Upload image</button>
+        <input type="file" id="gFile" accept="image/*" hidden />
+        <button type="button" class="btn btn-ghost" id="gClear">Remove image</button>
+        <span class="drop-note">or drag &amp; drop / paste (Ctrl+V) an image into this window</span>
+      </div>
+
+      <div class="preview garage" id="gPreview"></div>
+      <p class="hint" id="gMsg"></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Garage</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ========== FLOOR FORM ========== -->
+  <dialog id="floorDialog">
+    <form id="floorForm" novalidate>
+      <h2 id="fDialogTitle">ADD FLOOR</h2>
+
+      <label class="field">
+        <span>Floor Name</span>
+        <input type="text" id="fName" maxlength="60" list="floorNames" placeholder="e.g. Floor 1, Basement, Ground Floor" required />
+        <datalist id="floorNames">
+          <option value="Ground Floor"></option>
+          <option value="Floor 1"></option>
+          <option value="Floor 2"></option>
+          <option value="Floor 3"></option>
+          <option value="Basement"></option>
+          <option value="Roof"></option>
+        </datalist>
+      </label>
+
+      <label class="field">
+        <span>Cover image link <em>(GitHub, Google Drive or any URL – optional)</em></span>
+        <input type="url" id="fImage" placeholder="Paste a link, e.g. https://drive.google.com/file/d/…/view" />
+      </label>
+
+      <div class="img-source">
+        <button type="button" class="btn btn-ghost" id="fUpload">⬆ Upload image</button>
+        <input type="file" id="fFile" accept="image/*" hidden />
+        <button type="button" class="btn btn-ghost" id="fClear">Remove image</button>
+        <span class="drop-note">or drag &amp; drop / paste (Ctrl+V) an image into this window</span>
+      </div>
+
+      <div class="preview floor" id="fPreview"></div>
+      <p class="hint" id="fMsg"></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Floor</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ========== CAR FORM ========== -->
+  <dialog id="carDialog">
+    <form id="carForm" novalidate>
+      <h2 id="cDialogTitle">ADD CAR</h2>
+
+      <label class="field">
+        <span>Car Name</span>
+        <input type="text" id="cName" maxlength="60" placeholder="e.g. Pegassi Zentorno" required />
+      </label>
+
+      <label class="field">
+        <span>Image link <em>(GitHub, Google Drive or any URL – optional)</em></span>
+        <input type="url" id="cImage" placeholder="Paste a link, e.g. https://raw.githubusercontent.com/…/car.png" />
+      </label>
+
+      <div class="img-source">
+        <button type="button" class="btn btn-ghost" id="cUpload">⬆ Upload image</button>
+        <input type="file" id="cFile" accept="image/*" hidden />
+        <button type="button" class="btn btn-ghost" id="cClear">Remove image</button>
+        <span class="drop-note">or drag &amp; drop / paste (Ctrl+V) an image into this window</span>
+      </div>
+
+      <div class="preview car" id="cPreview"></div>
+      <p class="hint" id="cMsg"></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Car</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ========== CONFIRM ========== -->
+  <dialog id="confirmDialog" class="small">
+    <form method="dialog">
+      <h2 id="confirmTitle">Are you sure?</h2>
+      <p id="confirmMsg"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn btn-ghost">Cancel</button>
+        <button value="ok" class="btn btn-danger" id="confirmOk">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
